@@ -1,0 +1,9 @@
+# NOXMFD Logistics (0.1.0 experimental)
+
+Read-only Nuclear Option game UI extension for NO XMFD 0.94.4. Local project on the PC containing the game; no public fork or upstream changes. The `NOXMFD-upstream` and `NoMapAirbases-reference` sibling clones are MIT-licensed source references, pinned to d48eba2 and 3838427. No game DLLs are redistributed.
+
+First pass: friendly-only bases, game map background, working/total facilities, damaged/disabled buildings, hangar/pad counts, attached operational ammo storage and sampled refuel-service status. Map uses the same game-generated image endpoint as XMFD and maps global positions against map extents. It intentionally has no game commands. A missing data field is unknown, not zero. Percent under 35% is a UI screening threshold only. Ammo and fuel readings are provisional until compared with the game UI; fuel stocks may not be modeled by the game. Exact engineering vehicle assignment/progress is deferred until verified.
+
+Build from the extension directory: `dotnet build -c Release`. The project references already-installed game libraries and does not copy itself into the game. For a later controlled in-game test, install only the output DLL, do not overwrite existing XMFD or companion mods. Test offline/single-player first: normal base, heavily damaged base, destroyed base, low-stock vs full storage, game exit/mission change, captured base no longer friendly, tablet touch, portrait/landscape, stale-data state. No official multiplayer permission assumed.
+
+References: https://github.com/roke77/NOXMFD/blob/0.94.4/EXTENSIONS.md; https://github.com/NiJeTi/NoMapAirbases (facility status approach).
