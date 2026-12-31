@@ -42,6 +42,11 @@ namespace NOXMFD.Logistics
                     level = null;
                     Publish(new { ready = false, reason = "Waiting for a mission", bases = Array.Empty<object>() }); return;
                 }
+                if (GameManager.gameState != GameState.SinglePlayer)
+                {
+                    level = null;
+                    Publish(new { ready = false, reason = "Experimental: single-player testing only", bases = Array.Empty<object>() }); return;
+                }
                 if (level == null) level = UnityEngine.Object.FindFirstObjectByType<LevelInfo>();
                 var map = level != null ? level.LoadedMapSettings : null;
                 var bases = new List<object>();
