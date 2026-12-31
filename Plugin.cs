@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace NOXMFD.Logistics
 {
-    [BepInPlugin("com.parker.noxmfd.logistics", "NOXMFD Logistics", "0.3.0")]
+    [BepInPlugin("com.parker.noxmfd.logistics", "NOXMFD Logistics", "0.4.0")]
     [BepInDependency("com.roque.NOXMFD", "0.94.4")]
     public sealed class Plugin : BaseUnityPlugin
     {
@@ -42,14 +42,42 @@ namespace NOXMFD.Logistics
                     level = null;
                     Publish(new { ready = false, reason = "Waiting for a mission", bases = Array.Empty<object>() }); return;
                 }
-                if (GameManager.gameState != GameState.SinglePlayer)
+                bool multiplayer = GameManager.gameState == GameState.Multiplayer;
+                if (!multiplayer && GameManager.gameState != GameState.SinglePlayer)
                 {
                     level = null;
-                    Publish(new { ready = false, reason = "Experimental: single-player testing only", bases = Array.Empty<object>() }); return;
+                    Publish(new { ready = false, reason = "Waiting for an active player mission", bases = Array.Empty<object>() }); return;
                 }
                 if (level == null) level = UnityEngine.Object.FindFirstObjectByType<LevelInfo>();
                 var map = level != null ? level.LoadedMapSettings : null;
                 var bases = new List<object>();
+                if (multiplayer)
+                {
+                    // Mirror only friendly airbase and building icons the player's native map already holds.
+                    // Never query the scene-wide airbase registry or stocks in multiplayer.
+                    var nativeMap = SceneSingleton<DynamicMap>.i;
+                    if (!GameManager.GetLocalHQ(out FactionHQ localHQ) || localHQ == null ||
+                        nativeMap == null || nativeMap.HQ != localHQ || !DynamicMap.AllowedToOpen)
+                    {
+                        Publish(new { ready = false, readOnly = true, reason = "MP: waiting for your native map", bases = Array.Empty<object>() }); return;
+                    }
+                    var visibleBuildings = new HashSet<Building>();
+                    foreach (var icon in nativeMap.mapIcons.OfType<UnitMapIcon>())
+                        if (icon != null && icon.gameObject.activeSelf && icon.unit is Building building &&
+                            building.NetworkHQ == localHQ && localHQ.TryGetKnownPosition(building, out _))
+                            visibleBuildings.Add(building);
+                    var seen = new HashSet<Airbase>();
+                    foreach (var icon in nativeMap.mapIcons.OfType<AirbaseMapIcon>())
+                    {
+                        if (icon == null || !icon.gameObject.activeSelf) continue;
+                        var b = icon.airbase;
+                        if (b == null || b.CurrentHQ != localHQ || !seen.Add(b)) continue;
+                        try { bases.Add(ReadVisibleBase(b, visibleBuildings)); }
+                        catch (Exception e) { if (!loggedError) { Logger.LogWarning("A native map base was unavailable: " + e.GetType().Name); loggedError = true; } }
+                    }
+                }
+                else
+                {
                 var all = MissionManager.GetAllAirbase();
                 if (all != null)
                     foreach (var pair in all)
@@ -59,8 +87,9 @@ namespace NOXMFD.Logistics
                         try { bases.Add(ReadBase(pair.Key,b)); }
                         catch(Exception e) { if (!loggedError) { Logger.LogWarning("A friendly base record was unavailable: " + e.GetType().Name); loggedError=true; } }
                     }
+                }
                 bool mapReady = map != null && map.MapSize.x > 0 && map.MapSize.y > 0;
-                Publish(new { ready = true, sampledAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), reason = bases.Count == 0 ? "No friendly bases available" : "", mission = MissionManager.CurrentMission?.Name ?? "", map = mapReady ? new { name=map!.name, width=map.MapSize.x, height=map.MapSize.y, reachWidth = map.GridSizeX > 0 ? map.GridSizeX*10000f : map.MapSize.x, reachHeight=map.GridSizeY>0?map.GridSizeY*10000f:map.MapSize.y } : null, bases });
+                Publish(new { ready = true, readOnly = multiplayer, sampledAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), reason = bases.Count == 0 ? (multiplayer ? "MP: open the in-game map to show native base icons" : "No friendly bases available") : "", mission = MissionManager.CurrentMission?.Name ?? "", map = mapReady ? new { name=map!.name, width=map.MapSize.x, height=map.MapSize.y, reachWidth = map.GridSizeX > 0 ? map.GridSizeX*10000f : map.MapSize.x, reachHeight=map.GridSizeY>0?map.GridSizeY*10000f:map.MapSize.y } : null, bases });
             }
             catch (Exception e)
             {
@@ -70,6 +99,22 @@ namespace NOXMFD.Logistics
         }
         private static void Publish(object snapshot) => global::NOXMFD.Api.PublishSlice(Id, JsonConvert.SerializeObject(snapshot));
         private static bool Finite(float x) => !float.IsNaN(x) && !float.IsInfinity(x);
+        private static object ReadVisibleBase(Airbase b, HashSet<Building> visibleBuildings)
+        {
+            var pos = (b.center != null ? b.center : b.transform).GlobalPosition();
+            var buildings = (b.buildings ?? new List<Building>()).Where(x => x != null && visibleBuildings.Contains(x)).ToArray();
+            int total = buildings.Length, working = buildings.Count(x => !x.disabled);
+            int damaged = buildings.Count(x => x.needsRepair || x.disabled);
+            // Lack of a visible icon is not evidence of destruction, repair need, full stocks or readiness.
+            string status = b.disabled ? "Disabled" : damaged > 0 ? "Damaged" : "Unknown";
+            string key = "mp-" + b.GetInstanceID().ToString();
+            string? display = b.SavedAirbase?.DisplayName;
+            return new { id = key, name = string.IsNullOrWhiteSpace(display) ? key : display,
+                x = Finite(pos.x) ? (float?)pos.x : null, z = Finite(pos.z) ? (float?)pos.z : null,
+                status, total, working, damaged, partial = true,
+                hangars = Array.Empty<object>(), repair = Array.Empty<object>(),
+                ammoPercent = (double?)null, ammoSources = 0, fuelPercent = (double?)null, refuelServices = (int?)null };
+        }
         private static object ReadBase(string key, Airbase b)
         {
             var pos=(b.center != null ? b.center : b.transform).GlobalPosition();

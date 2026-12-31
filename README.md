@@ -7,3 +7,6 @@ First pass: friendly-only bases, game map background, working/total facilities, 
 Build from the extension directory: `dotnet build -c Release`. The project references already-installed game libraries and does not copy itself into the game. For a later controlled in-game test, install only the output DLL, do not overwrite existing XMFD or companion mods. Test offline/single-player first: normal base, heavily damaged base, destroyed base, low-stock vs full storage, game exit/mission change, captured base no longer friendly, tablet touch, portrait/landscape, stale-data state. Experimental v0.1.0 intentionally publishes no logistics data in multiplayer. No official multiplayer permission assumed.
 
 References: https://github.com/roke77/NOXMFD/blob/0.94.4/EXTENSIONS.md; https://github.com/NiJeTi/NoMapAirbases (facility status approach).
+
+## 0.4.0 experimental multiplayer mirror
+The MP path is read-only and limited to friendly icons already present on the player's native game map with a resolved local faction. It does not query the full mission airbase registry or stock levels in MP, and never invokes a logistics navigation command. Unknown or absent facilities and supplies are not zeros. Open the native map if the game has not populated the icons. Test on a private or explicitly mod-permitted session first; official-server compatibility is not established.
