@@ -10,7 +10,7 @@ const ids={}; for(const id of ["signal","all","needs","zoomIn","zoomOut","reset"
 const parent={}, handlers={}, timers=[], loc={origin:"http://local"};
 let now=1000;
 const ctx={document:{getElementById:id=>ids[id],createElement:()=>new El()},window:{addEventListener:(k,fn)=>handlers[k]=fn},location:loc,parent,setInterval:fn=>timers.push(fn),Date:{now:()=>now},console};
-vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname,"web/page.js"),"utf8"),ctx);
+ctx.LogisticsUI=require("./web/logistics-ui.js"); vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname,"web/page.js"),"utf8"),ctx);
 function send(data,source=parent,origin=loc.origin){handlers.message({origin,source,data:{mfd:true,type:"ext",data}})}
 const base=(id,status,pct)=>({id,name:id,x:0,z:0,status,total:3,working:status==="Destroyed"?0:2,damaged:status==="Destroyed"?3:1,hangars:[{type:"HPAD",working:1,total:2}],repair:[],ammoPercent:pct,ammoSources:pct==null?0:1,fuelPercent:null,refuelServices:1});
 const snapshot={ready:true,map:{name:"Fixture",width:1000,height:1000,reachWidth:1200,reachHeight:1200},bases:[base("Full","Operational",100),base("Low","Operational",20),base("Dead","Destroyed",null)]};

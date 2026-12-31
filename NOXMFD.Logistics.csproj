@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework><LangVersion>latest</LangVersion><Nullable>enable</Nullable>
-    <AssemblyName>NOXMFD.Logistics</AssemblyName><Version>0.1.0</Version><RootNamespace>NOXMFD.Logistics</RootNamespace>
+    <AssemblyName>NOXMFD.Logistics</AssemblyName><Version>0.2.0</Version><RootNamespace>NOXMFD.Logistics</RootNamespace>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option</GameDir>
     <Managed>$(GameDir)\NuclearOption_Data\Managed</Managed>
   </PropertyGroup>
