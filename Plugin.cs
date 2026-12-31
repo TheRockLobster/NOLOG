@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace NOXMFD.Logistics
 {
-    [BepInPlugin("com.parker.noxmfd.logistics", "NOXMFD Logistics", "0.2.0")]
+    [BepInPlugin("com.parker.noxmfd.logistics", "NOXMFD Logistics", "0.3.0")]
     [BepInDependency("com.roque.NOXMFD", "0.94.4")]
     public sealed class Plugin : BaseUnityPlugin
     {
@@ -25,7 +25,7 @@ namespace NOXMFD.Logistics
         }
         static byte[]? Resolve(string relPath)
         {
-            var name = relPath switch { "" => "page.html", "page.html" => "page.html", "page.css" => "page.css", "page.js" => "page.js", "logistics-ui.js" => "logistics-ui.js", _ => null };
+            var name = relPath switch { "" => "page.html", "page.html" => "page.html", "page.css" => "page.css", "page.js" => "page.js", "logistics-ui.js" => "logistics-ui.js", "map-gesture.js" => "map-gesture.js", _ => null };
             if (name == null) return null;
             using var s = typeof(Plugin).Assembly.GetManifestResourceStream("NOXMFD.Logistics.web." + name);
             if (s == null) return null;
