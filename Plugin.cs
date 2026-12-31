@@ -60,7 +60,7 @@ namespace NOXMFD.Logistics
                         catch(Exception e) { if (!loggedError) { Logger.LogWarning("A friendly base record was unavailable: " + e.GetType().Name); loggedError=true; } }
                     }
                 bool mapReady = map != null && map.MapSize.x > 0 && map.MapSize.y > 0;
-                Publish(new { ready = true, reason = bases.Count == 0 ? "No friendly bases available" : "", mission = MissionManager.CurrentMission?.Name ?? "", map = mapReady ? new { name=map!.name, width=map.MapSize.x, height=map.MapSize.y, reachWidth = map.GridSizeX > 0 ? map.GridSizeX*10000f : map.MapSize.x, reachHeight=map.GridSizeY>0?map.GridSizeY*10000f:map.MapSize.y } : null, bases });
+                Publish(new { ready = true, sampledAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), reason = bases.Count == 0 ? "No friendly bases available" : "", mission = MissionManager.CurrentMission?.Name ?? "", map = mapReady ? new { name=map!.name, width=map.MapSize.x, height=map.MapSize.y, reachWidth = map.GridSizeX > 0 ? map.GridSizeX*10000f : map.MapSize.x, reachHeight=map.GridSizeY>0?map.GridSizeY*10000f:map.MapSize.y } : null, bases });
             }
             catch (Exception e)
             {

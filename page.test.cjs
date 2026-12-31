@@ -13,7 +13,7 @@ const ctx={document:{getElementById:id=>ids[id],createElement:()=>new El()},wind
 ctx.LogisticsUI=require("./web/logistics-ui.js"); vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname,"web/page.js"),"utf8"),ctx);
 function send(data,source=parent,origin=loc.origin){handlers.message({origin,source,data:{mfd:true,type:"ext",data}})}
 const base=(id,status,pct)=>({id,name:id,x:0,z:0,status,total:3,working:status==="Destroyed"?0:2,damaged:status==="Destroyed"?3:1,hangars:[{type:"HPAD",working:1,total:2}],repair:[],ammoPercent:pct,ammoSources:pct==null?0:1,fuelPercent:null,refuelServices:1});
-const snapshot={ready:true,map:{name:"Fixture",width:1000,height:1000,reachWidth:1200,reachHeight:1200},bases:[base("Full","Operational",100),base("Low","Operational",20),base("Dead","Destroyed",null)]};
+const snapshot={ready:true,sampledAt:1000,mission:"Fixture",map:{name:"Fixture",width:1000,height:1000,reachWidth:1200,reachHeight:1200},bases:[base("Full","Operational",100),base("Low","Operational",20),base("Dead","Destroyed",null)]};
 assert.match(ids.signal.textContent,/WAITING/);
 send(snapshot,{});assert.match(ids.signal.textContent,/WAITING/);
 send(snapshot);assert.equal(ids.list.children.length,3);assert.equal(ids.markers.children.length,3);assert.match(ids.selected.textContent,/Dead/);assert.match(ids.selected.textContent,/Ammo: Unknown/);
