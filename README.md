@@ -1,12 +1,22 @@
-# NOXMFD Logistics (0.1.0 experimental)
+# NOLOG — Nuclear Option Logistics
 
-Read-only Nuclear Option game UI extension for NO XMFD 0.94.4. Local project on the PC containing the game; no public fork or upstream changes. The `NOXMFD-upstream` and `NoMapAirbases-reference` sibling clones are MIT-licensed source references, pinned to d48eba2 and 3838427. No game DLLs are redistributed.
+Experimental v0.4.0 browser MFD logistics extension for the game Nuclear Option. This project complements [NOXMFD-NOLOG](https://github.com/TheRockLobster/NOXMFD-NOLOG), a modified host based on [NOXMFD 0.94.4](https://github.com/roke77/NOXMFD/tree/0.94.4). It is not an official game or upstream release.
 
-First pass: friendly-only bases, game map background, working/total facilities, damaged/disabled buildings, hangar/pad counts, attached operational ammo storage and sampled refuel-service status. Map uses the same game-generated image endpoint as XMFD and maps global positions against map extents. It intentionally has no game commands. A missing data field is unknown, not zero. Percent under 35% is a UI screening threshold only. Ammo and fuel readings are provisional until compared with the game UI; fuel stocks may not be modeled by the game. Exact engineering vehicle assignment/progress is deferred until verified.
+## Features
 
-Build from the extension directory: `dotnet build -c Release`. The project references already-installed game libraries and does not copy itself into the game. For a later controlled in-game test, install only the output DLL, do not overwrite existing XMFD or companion mods. Test offline/single-player first: normal base, heavily damaged base, destroyed base, low-stock vs full storage, game exit/mission change, captured base no longer friendly, tablet touch, portrait/landscape, stale-data state. Experimental v0.1.0 intentionally publishes no logistics data in multiplayer. No official multiplayer permission assumed.
+- Friendly base status, operational/damaged facility counts, and provisional supply information in single-player.
+- Full-area touch map with compact split-screen layouts and matching MFD controls.
+- Multiplayer is experimental, read-only, and limited to friendly icons already exposed by the player's native in-game map. Exact stock levels are unavailable in this mode; missing fields are unknown, not zero. Open the in-game map if its icons have not populated. Test in a private or explicitly mod-permitted session first. Official server compatibility is not established.
 
-References: https://github.com/roke77/NOXMFD/blob/0.94.4/EXTENSIONS.md; https://github.com/NiJeTi/NoMapAirbases (facility status approach).
+## Build and installation
 
-## 0.4.0 experimental multiplayer mirror
-The MP path is read-only and limited to friendly icons already present on the player's native game map with a resolved local faction. It does not query the full mission airbase registry or stock levels in MP, and never invokes a logistics navigation command. Unknown or absent facilities and supplies are not zeros. Open the native map if the game has not populated the icons. Test on a private or explicitly mod-permitted session first; official-server compatibility is not established.
+Build from this directory with `dotnet build -c Release`. If your game location differs from the default, pass `-p:GameDir="<installed game directory>"`. The installed game's libraries and the matching NOXMFD-NOLOG host are required; the project references them without redistributing them. Close the game before installing. Back up the existing host DLL, replace it with the matching fork build, then install `NOXMFD.Logistics.dll` as a separate BepInEx plugin. Do not load the original and forked host DLLs together.
+
+Use `node page.test.cjs` for UI tests. In-game validation remains necessary.
+
+## Credits and dependencies
+
+- [NOXMFD](https://github.com/roke77/NOXMFD), pinned upstream commit `d48eba2`, MIT.
+- [NoMapAirbases](https://github.com/NiJeTi/NoMapAirbases), reference commit `3838427`, MIT (facility status approach).
+
+Third-party MIT notices are preserved in `THIRD_PARTY_NOTICES.txt`. No commercial game libraries, captured data, or compiled binaries are included. No separate license for the original NOLOG contributions has been selected yet.
